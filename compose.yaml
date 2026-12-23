@@ -1,0 +1,40 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: saad-cell-app
+        restart: unless-stopped
+        working_dir: /var/www
+        volumes:
+            - ./:/var/www
+        depends_on:
+            - postgres
+
+    nginx:
+        image: nginx:alpine
+        container_name: saad-cell-nginx
+        restart: unless-stopped
+        ports:
+            - "8083:80"
+        volumes:
+            - ./:/var/www
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+        depends_on:
+            - app
+
+    postgres:
+        image: postgres:17
+        container_name: saad-cell-postgres
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: saad_cell
+            POSTGRES_USER: saad_cell
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+        ports:
+            - "5434:5432"
+        volumes:
+            - postgres_saad_cell_data:/var/lib/postgresql/data
+
+volumes:
+    postgres_saad_cell_data:
